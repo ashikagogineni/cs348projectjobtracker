@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Application Report</h2>
+
+<form method="get">
+
+    <label>Company:</label>
+
+    <select name="company_id">
+
+        <option value="">
+            All Companies
+        </option>
+
+        {% for company in companies %}
+
+        <option
+                value="{{ company['id'] }}"
+
+                {% if selected_company == company['id']|string %}
+        selected
+        {% endif %}
+        >
+
+        {{ company["name"] }}
+
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+
+    <label>Status:</label>
+
+    <select name="status_id">
+
+        <option value="">
+            All Statuses
+        </option>
+
+        {% for status in statuses %}
+
+        <option
+                value="{{ status['id'] }}"
+
+                {% if selected_status == status['id']|string %}
+        selected
+        {% endif %}
+        >
+
+        {{ status["name"] }}
+
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+    <br>
+
+    <label>Start Date:</label>
+
+    <input
+            type="date"
+            name="start_date"
+            value="{{ start_date }}"
+    >
+
+    <label>End Date:</label>
+
+    <input
+            type="date"
+            name="end_date"
+            value="{{ end_date }}"
+    >
+
+    <button type="submit">
+        Generate Report
+    </button>
+
+</form>
+
+
+<h3>
+    Applications Found: {{ applications|length }}
+</h3>
+
+
+<table>
+
+    <tr>
+        <th>Company</th>
+        <th>Position</th>
+        <th>Status</th>
+        <th>Date</th>
+    </tr>
+
+    {% for application in applications %}
+
+    <tr>
+
+        <td>
+            {{ application["company_name"] }}
+        </td>
+
+        <td>
+            {{ application["position"] }}
+        </td>
+
+        <td>
+            {{ application["status_name"] }}
+        </td>
+
+        <td>
+            {{ application["application_date"] }}
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% endblock %}
