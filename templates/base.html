@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Job Application Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            width: 900px;
+            margin: 40px auto;
+        }
+
+        nav {
+            margin-bottom: 30px;
+        }
+
+        nav a {
+            margin-right: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #eeeeee;
+        }
+
+        form {
+            margin-top: 15px;
+        }
+
+        input,
+        select {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button,
+        .button {
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Job Application Tracker</h1>
+
+<nav>
+    <a href="{{ url_for('home') }}">Applications</a>
+    <a href="{{ url_for('add_application') }}">Add Application</a>
+    <a href="{{ url_for('report') }}">Report</a>
+</nav>
+
+{% block content %}
+{% endblock %}
+
+</body>
+</html>
