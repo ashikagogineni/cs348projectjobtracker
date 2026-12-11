@@ -1,23 +1,23 @@
-# CS348 Project - Job Application Tracker
+## CS348 Project - Job Application Tracker
 
 ## Database Design
 
-This project uses a relational SQLite database with three tables
+This project uses a relational PostgreSQL database hosted on Supabase with three tables
 
 ### Companies
-- id: INTEGER, Primary Key
+- id: BIGINT, Primary Key
 - name: TEXT, UNIQUE, NOT NULL
 
 ### Statuses
-- id: INTEGER, Primary Key
+- id: BIGINT, Primary Key
 - name: TEXT, UNIQUE, NOT NULL
 
 ### Applications
-- id: INTEGER, Primary Key
-- company_id: INTEGER, Foreign Key referencing companies(id)
-- status_id: INTEGER, Foreign Key referencing statuses(id)
+- id: BIGINT, Primary Key
+- company_id: BIGINT, Foreign Key referencing companies(id)
+- status_id: BIGINT, Foreign Key referencing statuses(id)
 - position: TEXT, NOT NULL
-- application_date: TEXT, NOT NULL
+- application_date: DATE, NOT NULL
 
 ### Relationships
 
@@ -37,15 +37,19 @@ The company and status dropdowns are filled using data from the database instead
 
 ## Stage 3
 
+For Stage 3, I changed the database from local SQLite to PostgreSQL hosted on Supabase so the database could be deployed online
+
+The Flask application is deployed on Render and connects to Supabase using a database connection string stored as an environment variable
+
 ### SQL Injection Protection
 
-The application protects against SQL injection by using parameterized SQL queries with question mark placeholders
+The application protects against SQL injection by using parameterized SQL queries with `%s` placeholders through psycopg2
 
 User input is passed separately from the SQL statement instead of being directly added into the SQL string
 
-I use this method for INSERT, UPDATE, DELETE, lookup, and report queries
+I use parameterized queries for INSERT, UPDATE, DELETE, lookup, and report queries
 
-The report adds fixed SQL conditions depending on which filters the user selects, but the actual user values are still passed through placeholders
+The report builds its query using fixed SQL conditions depending on the filters selected by the user, while the actual user values are stored separately in a parameters list
 
 ### Indexes
 
@@ -67,17 +71,31 @@ I chose these indexes because company, status, and application date are the main
 
 ### Transactions and Concurrency
 
-Insert, update, and delete operations use explicit transactions
+Each Flask request creates its own PostgreSQL database connection
 
-`BEGIN IMMEDIATE` starts the write transaction
+The database connection uses the `SERIALIZABLE` isolation level with autocommit turned off
 
-If the operation works, `commit()` saves the changes
+Insert, update, and delete operations run inside database transactions
 
-If there is a database error, `rollback()` reverses the changes
+If an operation works, `commit()` saves the changes
 
-SQLite only allows one writer at a time, so `BEGIN IMMEDIATE` starts the write transaction before the database is changed
+If a database error occurs, `rollback()` reverses the transaction
 
-I also use a five second timeout so another writer can wait for the current transaction to finish instead of immediately failing
+Using the SERIALIZABLE isolation level helps prevent concurrent transactions from producing inconsistent results
+
+If two transactions conflict, PostgreSQL can reject one transaction instead of allowing a result that could not have occurred if the transactions were executed one at a time
+
+### Cloud Deployment
+
+The PostgreSQL database is hosted on Supabase
+
+The Flask application is hosted on Render
+
+The database connection string is stored in Render as the `DATABASE_URL` environment variable instead of being stored directly in the source code
+
+Live application:
+
+https://cs348-jobtracker.onrender.com
 
 ## AI Usage
 
@@ -92,11 +110,14 @@ ChatGPT
 - Index design
 - SQL injection explanation
 - Transaction and concurrency explanation
+- PostgreSQL and cloud deployment setup
 
 ### Verification
 
-I reviewed the code and tested the application locally
+I reviewed the generated code and made changes when needed
 
-I tested insert, update, delete, reports, database indexes, commits, and the rest of the application behavior
+I tested the deployed application by adding, editing, and deleting applications
 
-I checked that the results matched the changes I expected to see in the database
+I tested the report filters and verified that changes to the database appeared in the reports
+
+I also checked the database indexes and confirmed that the application successfully connects to the hosted PostgreSQL database
